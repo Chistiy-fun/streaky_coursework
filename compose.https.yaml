@@ -1,0 +1,25 @@
+services:
+  streaky:
+    environment:
+      CITY_TRUSTED_PROXY: 172.30.27.2
+  caddy:
+    networks:
+      default:
+        ipv4_address: 172.30.27.2
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: ["caddy", "reverse-proxy", "--from", "${WEBAPP_URL:?Set WEBAPP_URL to your HTTPS domain}", "--to", "streaky:8000"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  caddy_data:
+  caddy_config:
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.27.0/24

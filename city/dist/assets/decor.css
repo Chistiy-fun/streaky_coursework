@@ -1,0 +1,50 @@
+.decor-zones{margin:12px 0}
+.decor-zones .btn{min-height:44px}
+.decor-options{display:grid;gap:7px;margin:12px 0}
+.decor-choice.btn{width:100%;display:flex;justify-content:flex-start;align-items:center;text-align:left;gap:10px;padding:7px 10px;overflow-wrap:anywhere}
+.decor-choice small{display:block;color:var(--muted);font-size:.77rem;line-height:1.35}
+.decor-sample{width:42px;height:34px;flex-shrink:0;display:grid;place-items:center;border-radius:6px;background:#302632;color:var(--muted)}
+.room-prop{position:absolute;z-index:1;pointer-events:none}
+.decor-radio{aspect-ratio:3/2;background:url(decor-radio.webp?v=2) center/contain no-repeat}
+.decor-record{aspect-ratio:3/2;background:url(decor-record.webp?v=2) center/contain no-repeat}
+.decor-sample:is(.decor-radio,.decor-record){height:auto;align-self:center}
+.prop-lamp{inset:0;background:transparent;mix-blend-mode:color}
+.prop-lamp::before,.prop-lamp::after{content:"";position:absolute;inset:0}
+.prop-lamp::before{background:radial-gradient(ellipse 12% 16% at var(--lamp-x) calc(var(--lamp-y) + 2%),var(--lamp-core),var(--lamp-spill) 42%,transparent 100%)}
+.prop-lamp::after{background:radial-gradient(ellipse 16% 12% at var(--lamp-cast-x,var(--lamp-x)) calc(var(--lamp-y) + 13%),var(--lamp-spill),transparent 90%)}
+.decor-amber{--lamp-core:#ffb84cf0;--lamp-spill:#ff873342;background:radial-gradient(ellipse,#ffcc85,#563127)}
+.decor-mint{--lamp-core:#6ee6bbc4;--lamp-spill:#5bbd9d41;background:radial-gradient(ellipse,#b3f3d9,#214647)}
+.prop-window{inset:0;background:transparent;mix-blend-mode:color}
+.prop-window::before,.prop-window::after{content:"";position:absolute;inset:0}
+.prop-window::before{clip-path:var(--glass);background:radial-gradient(ellipse 31% 55% at var(--window-x) var(--window-y),var(--glass-core),transparent 100%)}
+.prop-window::after{background:radial-gradient(ellipse 27% 28% at calc(var(--window-x) - 7%) calc(var(--window-y) + 35%),var(--glass-spill),transparent 88%)}
+.decor-violet{--glass-core:#787ed5ab;--glass-spill:#7565c52f;background:linear-gradient(145deg,#28234b,#7986d6)}
+.decor-sunset{--glass-core:#eb845eaf;--glass-spill:#f597643e;background:linear-gradient(145deg,#5b333c,#f6a074)}
+.room-prop:is(.prop-lamp,.prop-window){background:none}
+
+.room-scene-0{
+  --desk-x:51%;--desk-y:74%;
+  --lamp-x:56%;--lamp-y:60%;--window-x:86%;--window-y:32%;
+  --glass:polygon(77% 12%,96% 3%,97% 60%,76% 60%);
+}
+.room-scene-1{
+  --desk-x:66%;--desk-y:74%;
+  --lamp-x:24%;--lamp-y:58%;--lamp-cast-x:29%;--window-x:94%;--window-y:35%;
+  --glass:polygon(91% 9%,100% 6%,100% 71%,91% 65%);
+}
+.room-scene-2{
+  --desk-x:32%;--desk-y:85%;--lamp-x:60%;--lamp-y:52%;--window-x:73%;--window-y:32%;
+  --glass:polygon(58% 10%,85% 10%,85% 54%,58% 54%);
+}
+.room-scene-3{
+  --desk-x:33%;--desk-y:86%;--lamp-x:62%;--lamp-y:76%;--window-x:77%;--window-y:25%;
+  --glass:polygon(56% 0,100% 0,100% 46%,56% 46%);
+}
+.room-scene-2[data-desk-decor=record] .room-plane{--desk-x:70%;--desk-y:58%}
+.room-monitor[data-decor-focus=desk] .room-plane{--focus-y:var(--desk-y);--focus-x:var(--desk-x)}
+.room-monitor[data-decor-focus=lamp] .room-plane{--focus-y:var(--lamp-y);--focus-x:var(--lamp-x)}
+.room-monitor[data-decor-focus=window] .room-plane{--focus-y:var(--window-y);--focus-x:var(--window-x)}
+.room-monitor:not([data-decor-focus=""]) .room-plane{
+  left:50%;top:50%;width:max(190cqw,285cqh);
+  transform:translate(calc(-1 * clamp(27%,var(--focus-x),73%)),calc(-1 * clamp(27%,var(--focus-y),73%)));
+}

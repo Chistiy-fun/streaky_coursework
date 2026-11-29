@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru" data-appearance="snow">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141018">
+<title>Streaky · Сан-Эстеро</title>
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+<meta name="description" content="Игровой трекер привычек в Сан-Эстеро. Создавай свои миссии, зарабатывай XP и обустраивай базу.">
+<script>
+var arrivalTimer;
+var arrivalTimedOut = "Игра не успела загрузиться. Проверь соединение и попробуй снова.";
+
+function arrivalStart(message) {
+  clearTimeout(arrivalTimer);
+  var status = document.getElementById("arrival-status");
+  if (status) {
+    status.textContent = message;
+    document.getElementById("city-arrival").removeAttribute("data-failed");
+    document.getElementById("arrival-actions").hidden = true;
+  }
+  arrivalTimer = setTimeout(function () { arrivalFailed(arrivalTimedOut); }, 16000);
+}
+function arrivalFailed(message) {
+  if (!document.body || !document.body.classList.contains("city-opening")) return;
+  var status = document.getElementById("arrival-status");
+  if (!status) return;
+  var screen = document.getElementById("city-arrival");
+  if (screen.hasAttribute("data-failed")) return;
+  clearTimeout(arrivalTimer);
+  status.textContent = message || "Не удалось загрузить файлы игры. Попробуй снова.";
+  screen.setAttribute("data-failed", "");
+  document.getElementById("arrival-actions").hidden = false;
+}
+function arrivalComplete() {
+  clearTimeout(arrivalTimer);
+  document.body.classList.remove("city-opening");
+}
+window.addEventListener("error", function (event) {
+  if (event.filename && event.filename.indexOf(location.origin + "/") === 0) {
+    arrivalFailed("Ошибка при запуске игры. Попробуй открыть её заново.");
+  }
+});
+arrivalStart();
+</script>
+<script>
+try {
+  const appearance = JSON.parse(localStorage.getItem("streaky-city-v1-appearance"));
+  if (["classic", "winter", "snow"].includes(appearance)) document.documentElement.dataset.appearance = appearance;
+} catch {}
+if (!location.hash || location.hash === "#today" || /(?:^#|&)tgWebApp(?:Data|Version)=/.test(location.hash)) {
+  let artwork = "boulevard";
+  try {
+    const saved = JSON.parse(localStorage.getItem("streaky-city-v1-hero"));
+    if (["city", "district-1", "district-2", "district-3", "room-3"].includes(saved)) artwork = saved;
+  } catch {}
+  const hero = document.createElement("link");
+  hero.rel = "preload";
+  hero.as = "image";
+  hero.fetchPriority = "high";
+  const size = matchMedia("(max-width: 720px)").matches ? "-small" : "";
+  hero.href = "assets/" + artwork + size + ".webp?v=original-1";
+  document.head.append(hero);
+}
+</script>
+
+<link rel="stylesheet" href="assets/app.css?v=tab-hints-1"><link rel="stylesheet" href="assets/city.css?v=room-frame-1">
+<link rel="stylesheet" href="assets/decor.css?v=3">
+<link rel="stylesheet" href="assets/chapters.css?v=posters-1">
+<style>
+#city-arrival{display:none}
+body.city-opening{overflow:hidden}
+body.city-opening>:not(#city-arrival):not(script){visibility:hidden}
+.city-opening #city-arrival{display:grid;place-items:center;position:fixed;inset:0;z-index:20;text-align:center;background:radial-gradient(ellipse at 50% 46%,#382638 0,#1e1824 44%,#141018 80%);color:#fff1dc;font:16px/1.4 system-ui,sans-serif}
+.arrival-card{width:min(80vw,360px);padding-bottom:4vh}
+.arrival-scene{display:block;width:100%;height:auto}
+.arrival-name{margin-top:.35em;font-size:clamp(2.25rem,9vw,3.5rem);font-weight:800;letter-spacing:-.065em;line-height:1.05}
+#arrival-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem;margin-top:1rem}
+#arrival-actions[hidden]{display:none}
+#arrival-actions>*{padding:.6em 1em;border:1px solid #9a7181;border-radius:1em;background:#332535;color:inherit;font:inherit;cursor:pointer}
+.arrival-site{text-decoration:none}
+.arrival-card p{margin:.8rem 0 0;color:#d2b8c6;font-size:.94rem}
+@media(prefers-reduced-motion:no-preference){
+  .arrival-lane{animation:arrival-road .8s linear infinite}
+  .arrival-car{animation:arrival-ride 1.8s ease-in-out infinite}
+}
+@keyframes arrival-road{to{stroke-dashoffset:32}}
+@keyframes arrival-ride{50%{transform:translate(3px,-1px)}}
+#city-arrival[data-failed] :is(.arrival-lane,.arrival-car){animation-play-state:paused}
+</style>
+</head>
+<body class="city-opening">
+<div id="city-arrival">
+  <div class="arrival-card">
+    <svg class="arrival-scene" viewBox="0 0 320 154" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="arrival-sunset" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#ffe7a1"/><stop offset=".6" stop-color="#ff9c85"/><stop offset="1" stop-color="#c86091"/>
+        </linearGradient>
+        <clipPath id="arrival-sun"><circle cx="167" cy="71" r="47"/></clipPath>
+      </defs>
+      <g fill="url(#arrival-sunset)" clip-path="url(#arrival-sun)">
+        <path d="M115 23h104v55H115z M115 81h104v8H115z M115 93h104v6H115z M115 104h104v4H115z M115 114h104v3H115z"/>
+      </g>
+      <path fill="#473042" d="M18 118v-8h15V94h15v13h13V87h19v17h13V93h15v16h14v-9h14v12h20v-8h17v7h27V93h14v9h11V80h19v17h10v-9h15v20h19v10z"/>
+      <path stroke="#966075" stroke-width="2" stroke-dasharray="3 4" d="M63 92h15m148-6h15m-15 5h15"/>
+      <g fill="#301e32">
+        <path d="M53 124q10-31 8-51l3-1q3 25-4 52z"/>
+        <path d="M63 74q-17-20-28-6 12-5 25 6-19-5-25 12 11-11 26-10-9 7-8 19 4-13 11-17 8 2 17 13-2-13-14-16 13-5 26 1-8-13-26-4 5-11 15-14-13-3-19 14z"/>
+      </g>
+      <path d="M7 127h306" stroke="#ac7182" stroke-linecap="round"/>
+      <path class="arrival-lane" d="M16 139h288" stroke="#e9a789" stroke-width="2" stroke-linecap="round" stroke-dasharray="12 20"/>
+      <g class="arrival-car">
+        <path d="m108 117 7-7 17-2 11-9h26l12 10 21 4 3 8h-98z" fill="#f28f88"/>
+        <path d="m137 108 9-7h10v7zm22-7h9l9 8-18-1z" fill="#37263d"/>
+        <path d="M109 117h92l3 5h-96z" fill="#ac526e"/>
+        <path d="M194 114h8l2 3h-11z" fill="#ffe7aa"/>
+        <g fill="#201925" stroke="#cc8a92" stroke-width="2"><circle cx="127" cy="121" r="5"/><circle cx="184" cy="121" r="5"/></g>
+      </g>
+    </svg>
+    <div class="arrival-name">Сан-Эстеро</div>
+    <p id="arrival-status" role="status">Загружаем город…</p>
+    <div id="arrival-actions" hidden>
+      <button id="arrival-retry" type="button" onclick="location.reload()">Попробовать снова</button>
+      <a class="arrival-site" href="/#today" target="_blank" rel="noopener noreferrer">Открыть сайт</a>
+    </div>
+    <noscript><p>Для запуска игры включи JavaScript и открой Streaky заново.</p></noscript>
+  </div>
+</div>
+<header class="shell topline">
+<button class="wordmark" data-nav="today" aria-label="Streaky, сегодня"><span class="brand-sun" aria-hidden="true"></span>streaky<span class="brand-dot">.</span></button>
+<nav id="topnav" class="topnav" aria-label="Основное меню"></nav>
+<div class="topend"><button class="demo" hidden data-action="demo">Демо</button><span id="headerxp" class="xp-chip"></span></div>
+<div id="demo-controls" class="demo-controls" hidden>
+  <span>Демо-профиль</span>
+  <div class="button-row"><button type="button" class="btn" data-action="demo-controls">Управление демо</button>
+  <button type="button" class="btn plain" id="demo-finale" data-action="demo-finale-ask">К финалу главы</button>
+  <button type="button" class="btn plain" data-action="demo-reset-ask">Сбросить демо</button></div>
+</div>
+</header>
+<main id="stage" class="shell"><p role="status">Загружаем Сан-Эстеро…</p></main>
+<nav id="mobilenav" class="mobile-nav" aria-label="Основное меню"></nav>
+<footer class="shell site-foot">Streaky <span>Сан-Эстеро</span></footer>
+<div id="snowfall" class="snowfall" aria-hidden="true" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<aside id="unlock" class="unlock" hidden aria-hidden="true">
+  <div class="unlock-medal" aria-hidden="true"><span id="unlock-icon"></span></div>
+  <div class="unlock-copy"><small id="unlock-label">Достижение открыто</small><strong id="unlock-name"></strong><span id="unlock-detail"></span><button id="unlock-action" class="btn" data-action="claim">Забрать открытку</button></div>
+</aside>
+<div id="unlock-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<script onerror="arrivalFailed()" src="assets/miniapp.js?v=private-login-1" defer></script>
+<script onerror="arrivalFailed()" src="assets/neon-sign.js?v=1" defer></script>
+<script onerror="arrivalFailed()" src="assets/chapters.js?v=launch-1" defer></script>
+<script onerror="arrivalFailed()" src="assets/decor.js?v=launch-1" defer></script>
+<script onerror="arrivalFailed()" src="assets/players.js?v=private-logout-1" defer></script>
+<script onerror="arrivalFailed()" src="assets/admin.js?v=unlock-all-1" defer></script>
+<script onerror="arrivalFailed()" src="assets/app.js?v=rank-awards-1" defer></script>
+</body>
+</html>

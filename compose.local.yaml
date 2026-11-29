@@ -1,0 +1,14 @@
+services:
+  streaky:
+    build: .
+    init: true
+    environment:
+      APP_ENV: development
+      PLAYERS_DATABASE_PATH: /app/data/players.sqlite3
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - streaky_local_data:/app/data
+
+volumes:
+  streaky_local_data:

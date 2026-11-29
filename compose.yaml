@@ -1,0 +1,24 @@
+services:
+  streaky:
+    build: .
+    restart: unless-stopped
+    init: true
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:?Set BOT_TOKEN in .env}
+      TELEGRAM_OIDC_CLIENT_ID: ${TELEGRAM_OIDC_CLIENT_ID:-}
+      TELEGRAM_OIDC_CLIENT_SECRET: ${TELEGRAM_OIDC_CLIENT_SECRET:-}
+      WEBAPP_URL: ${WEBAPP_URL:?Set the public HTTPS game URL in .env}
+      DEMO_TELEGRAM_ID: ${DEMO_TELEGRAM_ID:-}
+      ADMIN_TELEGRAM_ID: ${ADMIN_TELEGRAM_ID:-}
+      PLAYERS_DATABASE_PATH: /app/data/players.sqlite3
+      CITY_TRUSTED_PROXY: ${CITY_TRUSTED_PROXY:-}
+      APP_ENV: production
+    ports:
+      - "127.0.0.1:${CITY_PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/miniapp/status', timeout=3).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

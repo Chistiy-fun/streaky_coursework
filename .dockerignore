@@ -1,0 +1,9 @@
+**
+!requirements-city.txt
+!streaky/
+!streaky/*.py
+!city/
+!city/server.py
+!city/dist/
+!city/dist/**
+!city/demo.json

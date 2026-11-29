@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streaky — техническое задание и проект v0.1</title>
+<style>
+:root{color-scheme:light;--text:#20202a;--muted:#57596a;--paper:#fff;--line:#e4e0ea;--accent:#8d2a59;--main:#1b1424;--ink:#fff5ee;--quiet:#cbc0cf;--panel:#2a2033;--pink:#ff8db1;--peach:#ffc894;--mint:#a3edcd;--locked:#aba0bb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:#f8f6fa;color:var(--text);font:16px/1.58 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.wrap{width:min(1080px,100% - 48px);margin-inline:auto}
+header.cover{background:#211426;color:#fff4ed;padding:52px 0 42px;border-bottom:5px solid #ee9ca7}
+.eyebrow{margin:0 0 8px;color:#ffbdac;font-size:.81rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+h1,h2,h3,h4{line-height:1.16;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,4rem);max-width:18ch;margin:0 0 15px;letter-spacing:-.043em}
+.cover p:last-child{max-width:66ch;margin:0;color:#eadbe8}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px 17px;padding:20px 0;border-bottom:1px solid var(--line);font-size:.92rem;font-weight:650}
+main{padding-bottom:32px}
+section.group{margin:36px 0 0;padding:0 0 27px;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(1.48rem,3.8vw,2.1rem);letter-spacing:-.027em;margin:0 0 14px}
+h3{font-size:1.18rem;margin:21px 0 8px}
+p,ul,ol{margin:9px 0 13px}
+li+li{margin-top:5px}
+.lead{font-size:1.09rem;max-width:72ch}
+.muted{color:var(--muted)}
+.table-scroll{overflow:auto;margin:14px 0 18px}
+table{width:100%;border-collapse:collapse;background:var(--paper);font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border:1px solid var(--line)}
+th{background:#eee9f2;font-weight:750}
+tr:nth-child(even) td{background:#fcf9fd}
+th:first-child,td:first-child{min-width:94px}
+code{font: .89em ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:#eee9f2;padding:14px;overflow:auto;border-radius:8px;line-height:1.4;margin:13px 0}
+pre code{font-size:.78rem}
+.proofs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px;margin-top:24px}
+figure.mock{margin:0;display:grid;grid-template-rows:auto 1fr}
+figcaption{font-size:.92rem;font-weight:740;margin-bottom:8px}
+.phone{min-width:0;background:var(--main);color:var(--ink);border:1px solid #432e49;border-radius:22px;overflow:hidden;padding:0 14px 12px;display:flex;flex-direction:column;min-height:510px;box-shadow:0 9px 24px #29173314;font-size:.86rem;line-height:1.38}
+.phone p{margin:0}
+.phone .bar{display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-weight:800;gap:6px;min-height:45px}
+.wordmark{font-size:1.04rem;font-weight:900;letter-spacing:.025em}
+.xp{color:var(--peach);font-weight:780;white-space:nowrap}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:108px;padding:14px 12px;border-radius:13px;background:linear-gradient(165deg,#45284f 22%,#753952 60%,#bc6766);display:flex;flex-direction:column;justify-content:flex-end}
+.hero::before{content:"";position:absolute;z-index:-1;right:13%;top:13%;width:58px;aspect-ratio:1;border-radius:50%;background:#ffbc91;box-shadow:0 0 35px #ff9a8459}
+.hero::after{content:"";position:absolute;z-index:-1;width:52%;height:68%;right:0;bottom:0;background:#38243e;clip-path:polygon(0 100%,0 76%,12% 76%,12% 54%,26% 54%,26% 33%,33% 33%,33% 48%,46% 48%,46% 18%,56% 18%,56% 0,58% 0,58% 18%,68% 18%,68% 37%,81% 37%,81% 67%,91% 67%,91% 52%,100% 52%,100% 100%)}
+.hero h3,.phone h3{margin:0 0 4px;font-size:1.42rem;letter-spacing:-.025em}
+.phone .hero p{color:#fff3e9}
+.phone .small{color:var(--quiet);font-size:.75rem}
+.phone .card{padding:9px 10px;margin-top:8px;background:var(--panel);border:1px solid #473650;border-radius:11px}
+.phone .line{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.phone .line>strong,.phone .line>div{min-width:0;overflow-wrap:anywhere}
+.phone .progress{height:5px;border-radius:10px;background:#51425a;margin:6px 0}
+.phone .progress>span{display:block;height:100%;border-radius:inherit;background:var(--pink)}
+.phone .action{margin:7px 0 0;padding:8px 10px;display:block;text-align:center;border-radius:8px;color:#321725;background:#ffb1c2;font-weight:800}
+.phone .tabbar{display:flex;justify-content:space-around;gap:5px;margin-top:auto;padding-top:11px;color:var(--quiet);font-size:.77rem}
+.phone .tabbar b{color:var(--pink)}
+.phone .sub{margin-top:10px;font-size:.81rem;color:var(--quiet);font-weight:700}
+.phone .done{color:var(--mint);font-weight:750}
+.phone .locked{color:var(--locked)}
+.phone .toast{margin:8px 0;color:var(--mint);font-weight:700}
+.phone .zone{padding:0 0 8px 10px;margin-left:4px;border-left:2px solid #76546d}
+.phone .zone:last-child{padding-bottom:1px}
+.phone .field{background:#201725;border:1px solid #65546d;padding:7px 8px;border-radius:7px;margin:3px 0 8px}
+.phone .days{display:flex;gap:3px;flex-wrap:wrap;margin:4px 0 8px}
+.phone .days span{padding:4px 5px;border-radius:5px;background:#201725;border:1px solid #62516a}
+.phone .days strong{color:#1b1424;padding:4px 5px;border-radius:5px;background:var(--pink);border:1px solid var(--pink)}
+.phone h4{margin:0 0 3px}
+.phone .kind{display:inline-block;background:#4f2e48;color:#ffcad8;border-radius:5px;padding:3px 6px;font-size:.73rem;font-weight:760}
+.phone .glyph{background:#5b3b58;display:grid;place-items:center;flex:0 0 29px;height:29px;border-radius:8px;color:var(--peach);font-weight:900}
+
+.phone .city-plan{position:relative;min-height:121px;margin-top:8px;isolation:isolate;overflow:hidden;border:1px solid #73506c;border-radius:10px;background:repeating-linear-gradient(90deg,transparent 0 29px,#8d5c7d52 30px 32px),repeating-linear-gradient(0deg,#3b293e 0 20px,#745571 21px 23px)}
+.city-plan::before{content:"";position:absolute;inset:0 0 0 41%;z-index:-1;background:repeating-linear-gradient(150deg,#372f54 0 9px,#413857 10px 12px);clip-path:polygon(47% 0,100% 0,100% 100%,8% 100%,16% 79%,39% 61%,24% 43%,43% 23%)}
+.city-plan::after{content:"";position:absolute;left:13%;top:24%;width:63%;height:43%;z-index:-1;border-top:2px dashed #eeb1b9;border-right:2px dashed #eeb1b9;border-radius:26px;transform:rotate(-13deg)}
+.city-plan span{position:absolute;display:grid;place-items:center;width:22px;height:22px;background:#282135;border:1px solid #c0abc5;color:#eee5ef;border-radius:50%;font-weight:850;font-size:.72rem}
+.city-plan span:first-child{left:10%;top:61%}
+.city-plan span:nth-child(2){left:30%;top:30%;background:var(--pink);border-color:var(--pink);color:#271629}
+.city-plan span:nth-child(3){left:53%;top:22%}
+.city-plan span:nth-child(4){left:72%;top:46%}
+.mock-wide{grid-column:1/-1}
+.phone.desktop-mock{min-height:340px}
+.wide-layout{display:grid;grid-template-columns:1fr 2.45fr 1.65fr;gap:12px;padding-bottom:15px}
+.wide-layout .mock-menu{border-right:1px solid #4f3d54;padding-right:10px}
+.wide-layout .mock-menu p{padding:7px 4px;color:var(--quiet);font-weight:700}
+.wide-layout .mock-menu p:first-child{color:var(--pink)}
+.wide-layout .hero{min-height:123px}
+@media(max-width:600px){.wide-layout{grid-template-columns:1fr}.wide-layout .mock-menu{display:flex;gap:12px;border-right:0;border-bottom:1px solid #4f3d54;padding:0 0 5px}}
+.status{color:#6e2d55;font-weight:750}
+footer{padding:19px 0 40px;color:var(--muted);font-size:.9rem}
+@media(max-width:600px){.wrap{width:calc(100% - 28px)}header.cover{padding:32px 0 25px}.table-scroll table{min-width:505px}section.group{margin-top:28px}.phone{min-height:475px}.proofs{gap:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body{background:#fff;font-size:10pt}.wrap{width:100%}header.cover{padding:18px 0}main{padding:0}.proofs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.phone{min-height:470px}figure,pre,tr{break-inside:avoid}h2,h3{break-after:avoid}.table-scroll{overflow:visible}.table-scroll table{min-width:0}thead{display:table-header-group}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="cover">
+<div class="wrap">
+<p class="eyebrow">Проект v0.1 · 24 ноября 2026 · на согласовании</p>
+<h1>Техническое задание и проект Streaky</h1>
+<p>Первая версия игрового трекера привычек. Документ описывает механику, внешний вид, устройство приложения и критерии приёмки.</p>
+</div>
+</header>
+<div class="wrap">
+<nav class="toc" aria-label="Содержание">
+<a href="#product">Продукт</a><a href="#requirements">Требования</a><a href="#rules">Игровые правила</a><a href="#screens">Макеты</a><a href="#design">Интерфейс и тексты</a><a href="#tech">Архитектура</a><a href="#data">Данные</a><a href="#contracts">Контракты</a><a href="#checks">Приёмка</a><a href="#decisions">На согласование</a>
+</nav>
+<main>
+<section class="group" id="product">
+<h2>1. Продукт и объём первой версии</h2>
+<p class="lead">Streaky превращает выбранную пользователем привычку в кампанию по вымышленному прибрежному городу. Выполнения главной миссии открывают районы. Любая выполненная миссия приносит XP и попадает в историю.</p>
+<p><strong>Согласовано.</strong> Первая платформа — веб-приложение с мобильным интерфейсом. Пользователь сам задаёт миссии. В первом релизе три типа — главная, побочная привычка и разовая. Город открывается за прохождение кампании, тон дерзкий и с юмором. Визуальный референс — атмосфера жаркого прибрежного города GTA VI. Игровой референс — главный квест, XP и достижения RoamXP. У Streaky собственные названия, карта, иллюстрации и интерфейс.</p>
+<p><strong>Рабочий сценарий.</strong> Пользователь вводит «Решать дискретку 25 минут», выбирает пн, ср, пт и цель в 12 занятий. Город сразу показывает стартовую точку и условия открытия трёх районов. После очередного занятия пользователь открывает Streaky и одной кнопкой отмечает выполнение. На экране видны награда и оставшееся число занятий до района.</p>
+<p><strong>Объём v1.</strong> Первый запуск, один локальный профиль, редактируемые шаблоны, создание и управление миссиями, экран «Сегодня», карта города, история, XP, уровни, достижения, локальное сохранение, импорт и экспорт, установка на домашний экран там, где она доступна, и работа после первой загрузки без сети.</p>
+<p><strong>Дальнейшие версии.</strong> Telegram Mini App, аккаунты и синхронизация, уведомления, дополнительные маршруты, персонализация героя и нативные приложения.</p>
+</section>
+<section class="group" id="requirements">
+<h2>2. Функциональное техническое задание</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Функциональные требования">
+<table>
+<thead><tr><th>Требование</th><th>Поведение</th><th>Проверяемый результат</th></tr></thead>
+<tbody>
+<tr><td>FR-01<br>Первый запуск</td><td>С чистого профиля предложить создать главную миссию или открыть приложение. Шаблон заполняет форму и остаётся редактируемым.</td><td>После сохранения есть одна кампания. При пропуске настройки открывается «Сегодня» с кнопкой создания. Повторный запуск открывает приложение.</td></tr>
+<tr><td>FR-02<br>Создание миссии</td><td>Форма принимает тип, название и расписание, когда оно нужно. Сохранение доступно после заполнения обязательных полей.</td><td>Можно сохранить по одной миссии каждого типа и увидеть их в соответствующие дни.</td></tr>
+<tr><td>FR-03<br>Сегодня</td><td>Показать сегодняшние повторения, открытые разовые миссии без даты, на сегодня и просроченные. Предстоящие видны в списке миссий.</td><td>Будущие повторы отсутствуют в списке дня. Дата просроченной разовой видна рядом с названием.</td></tr>
+<tr><td>FR-04<br>Выполнение</td><td>Кнопка «Выполнено» сохраняет отметку. Повторное нажатие или повтор команды оставляет одну отметку. Сразу после сохранения доступны прогресс и действие «Отменить».</td><td>По двум нажатиям начисляется одна награда. После отмены XP, прогресс и связанные награды пересчитаны.</td></tr>
+<tr><td>FR-05<br>Управление</td><td>Открыть, изменить или убрать миссию из расписания. Изменения расписания для повтора применяются со следующего календарного дня. Завершение кампании открывает действие «Начать новую».</td><td>История сохраняет прежний план. У текущей кампании одна главная миссия. Архив виден в профиле.</td></tr>
+<tr><td>FR-06<br>Город</td><td>Показать стартовую точку, три района, условия открытия и текущую кампанию. Нажатие на район открывает карточку.</td><td>После порогового занятия район отмечен как открытый и один раз показана награда за действие.</td></tr>
+<tr><td>FR-07<br>Профиль</td><td>Показать уровень, XP, достижения, историю по датам и архив кампаний. Разрешить корректировку доступных отметок за семь календарных дней.</td><td>После редактирования старой отметки экран и расчёты согласованы после перезагрузки.</td></tr>
+<tr><td>FR-08<br>Данные</td><td>Сохранять локально. Дать скачать резервную копию JSON и импортировать её с предпросмотром и подтверждением полной замены.</td><td>В другом профиле после импорта видна та же история. Ошибочный импорт оставляет исходные данные.</td></tr>
+<tr><td>FR-09<br>Работа без сети</td><td>После успешной первой загрузки и готовности кеша основные экраны, сохранение и награды работают из браузера без сети.</td><td>Миссия, отмеченная без сети, видна после повторного открытия.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Поля и валидация</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Поля миссий">
+<table>
+<thead><tr><th>Поле</th><th>Главная</th><th>Побочная</th><th>Разовая</th></tr></thead>
+<tbody>
+<tr><td>Название</td><td colspan="3">Обязательно, от 1 до 80 символов после удаления крайних пробелов. Пример «Решать дискретку 25 минут».</td></tr>
+<tr><td>Условие</td><td colspan="3">Дополнительное текстовое поле до 200 символов. Пример «Решить любую задачу и разобрать ошибку».</td></tr>
+<tr><td>Категория</td><td colspan="3">По желанию. Учёба, активность или общий вариант. Используется для игровых реакций.</td></tr>
+<tr><td>Дни недели</td><td>1–7 дней</td><td>1–7 дней</td><td>Скрыто</td></tr>
+<tr><td>Цель кампании</td><td>От 3 до 90 повторов, по умолчанию 12</td><td>Скрыто</td><td>Скрыто</td></tr>
+<tr><td>Дата</td><td>По расписанию</td><td>По расписанию</td><td>Необязательна. При создании — сегодня или позже.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Шаблоны для первого запуска — «Учиться 25 минут», «Гулять 20 минут», «Читать 10 страниц». У шаблона «Учёба» предложить пн, ср, пт. Пользователь сам подтверждает дни и число повторов. Совпадающие названия допустимы, у каждой миссии свой идентификатор. В интерфейсе создание разовой миссии без даты помечается «В любое время».</p>
+</section>
+<section class="group" id="rules">
+<h2>3. Игровые правила и календарь</h2>
+<h3>Кампания и районы</h3>
+<p>У профиля одна текущая кампания. Главная миссия считается выполненной один раз на запланированную локальную дату. Кампания заканчивается при достижении цели по числу выполнений. Ориентировочная длительность зависит от расписания, пропуск сдвигает фактическую дату окончания. Пока кампании нет, побочные и разовые миссии доступны.</p>
+<p>Для цели <code>N</code> пороги равны <code>ceil(N/3)</code>, <code>ceil(2N/3)</code> и <code>N</code>. Например, для 12 выполнений это 4, 8 и 12, для 5 — 2, 4 и 5. Стартовая точка открыта сразу. Район открыт, если порог пройден хотя бы в одной кампании, включая архивные. Следующая кампания показывает собственные этапы, а уже открытый район остаётся на общей карте. На повторном прохождении этапа показывается прогресс кампании. На завершении — итог и предложение начать новую.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Районы первой кампании">
+<table><thead><tr><th>Место</th><th>При цели в 12</th><th>Подача</th></tr></thead><tbody>
+<tr><td>Мотель у трассы</td><td>Сразу</td><td>Стартовая карточка с действием создания кампании.</td></tr>
+<tr><td>Пальмовая набережная</td><td>4 занятия</td><td>Закат, пирс, розовая подсветка маршрута.</td></tr>
+<tr><td>Неоновый квартал</td><td>8 занятий</td><td>Включаются вывески. Карточка показывает следующий порог.</td></tr>
+<tr><td>Южный маяк</td><td>12 занятий</td><td>Маяк загорается. Итог кампании показывает число выполнений и заработанный за главную миссию XP.</td></tr>
+</tbody></table>
+</div>
+<p>Финальный экран текущей кампании доступен и позже. До архивации исправление отметки может вернуть её в работу. Новая кампания архивирует завершённую текущую при сохранении новой формы. Досрочный уход в архив требует подтверждения. Отметки архивной кампании доступны только для просмотра, её набранный XP и достигнутые этапы продолжают учитываться.</p>
+<h3>Опыт и достижения</h3>
+<p>Главная миссия даёт <strong>50 XP</strong>, побочная и разовая — <strong>20 XP</strong> за отметку. Стартовый уровень — 1. Каждый полный набор из 200 XP даёт следующий уровень. Формула <code>1 + floor(totalXp / 200)</code>. Например, 390 XP — уровень 2 и 10 XP до уровня 3. Пропущенный день сам по себе XP не меняет.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Достижения и условия">
+<table>
+<thead><tr><th>Достижение</th><th>Условие</th><th>Текст</th></tr></thead>
+<tbody>
+<tr><td>Первый выход</td><td>Первая сохранённая отметка любой миссии</td><td>«Вышел красиво. Теперь это есть в протоколе».</td></tr>
+<tr><td>По плану</td><td>Закрытая неделя пн–вс с минимум двумя запланированными главными миссиями, все выполнены. Сначала проходит воскресенье.</td><td>«Календарь впервые оказался на твоей стороне».</td></tr>
+<tr><td>Вернулся в сюжет</td><td>Главная миссия выполнена после хотя бы одной пропущенной запланированной даты той же кампании.</td><td>«Сценаристы уже искали замену».</td></tr>
+<tr><td>На связи</td><td>Десять отметок побочных привычек в профиле</td><td>«Побочки давно считают себя главным сюжетом».</td></tr>
+<tr><td>Ключи от города</td><td>Первая завершённая кампания</td><td>«Адрес теперь знают даже у маяка».</td></tr>
+</tbody>
+</table>
+</div>
+<p>Каждое достижение разблокируется один раз на профиль при наличии подтверждающих отметок. Коррекция ошибочной отметки пересчитывает условия достижений, XP и районы. Для текущей кампании этим можно отменить ошибочное открытие, если порог больше нигде не пройден. Уровень и достижения дают визуальные награды.</p>
+<h3>Порядок событий по датам</h3>
+<ul>
+<li><strong>Повторяющаяся миссия.</strong> Появляется только в выбранные дни. Дата до сегодняшней без отметки считается пропущенной, если миссия была запланирована и действовала в тот день. Пропуски видны в истории. День вне расписания никакого статуса не получает.</li>
+<li><strong>Разовая миссия.</strong> Выполняется один раз с даты создания. Её можно закрыть раньше выбранной даты из списка миссий. Незакрытая просроченная разовая остаётся в «Сегодня» до выполнения или архивации. Перенос даты доступен до выполнения.</li>
+<li><strong>История.</strong> Семь календарных дат, доступных для правки, включают сегодня и шесть предыдущих дней. Для повторов правится только запланированная дата. Разовую отметку можно отменить в пределах окна. Будущие даты доступны для просмотра плана.</li>
+<li><strong>Жизненный цикл.</strong> Создание действует с сегодняшней даты. Переименование и правка условия меняют подпись миссии сейчас. История считает расписание на дату отметки. Архивация завершает новые повторы с сегодняшней даты, сохранённые отметки текущего дня входят в историю.</li>
+<li><strong>Часовой пояс.</strong> При первом запуске предложить пояс устройства, при сбое определения — Europe/Moscow. Пояс можно выбрать до создания первой миссии. Затем он закрепляется за профилем. Дни недели и локальная дата рассчитываются в нём, в том числе в поездках. Экран обновляется при наступлении новой локальной даты и возврате во вкладку.</li>
+</ul>
+</section>
+<section class="group" id="screens">
+<h2>4. Макеты экранов</h2>
+<p>Макеты показывают один сценарий до и после отметки. На «Сегодня» пользователь выполнил 3 из 12 занятий и набрал 390 XP. Следующее занятие открывает набережную и повышает уровень. Элементы на макетах демонстрационные.</p>
+<div class="proofs">
+<figure class="mock">
+<figcaption>Первый вход</figcaption>
+<div class="phone">
+<div class="bar"><span class="wordmark">STREAKY</span><span class="small">Первый запуск</span></div>
+<div class="hero"><h3>Город ждёт</h3><p>Мотель у трассы уже открыт.</p></div>
+<div class="card"><h4>С чего начнём?</h4><p>Выбери одно дело, которое хочешь делать регулярно.</p></div>
+<div class="card"><strong>Учиться 25 минут</strong><p class="small">Предложение · Пн, ср, пт</p></div>
+<div class="card"><strong>Гулять 20 минут</strong><p class="small">Предложение · Каждый день</p></div>
+<span class="action">Создать свою миссию</span>
+<p class="sub">Сначала осмотреться →</p>
+</div>
+</figure>
+<figure class="mock">
+<figcaption>Создание главной миссии</figcaption>
+<div class="phone">
+<div class="bar"><span>‹ Назад</span><span class="small">Новая миссия</span></div>
+<h3>Главная миссия</h3>
+<div class="card">
+<span class="kind">Главная</span> <span class="small">Побочная · Разовая</span>
+<p class="sub">Что надо сделать</p><div class="field">Решать дискретку 25 минут</div>
+<p class="sub">Дни недели</p><div class="days"><strong>Пн</strong><span>Вт</span><strong>Ср</strong><span>Чт</span><strong>Пт</strong><span>Сб</span><span>Вс</span></div>
+<p class="sub">Цель кампании</p><div class="field">12 выполнений</div>
+<p class="small">Примерно 4 недели при таком расписании.</p>
+</div>
+<div class="card"><p class="small">Условие выполнения · необязательно</p><strong>Разобрать хотя бы одну задачу</strong></div>
+<span class="action">Начать кампанию</span>
+</div>
+</figure>
+<figure class="mock">
+<figcaption>Сегодня до отметки</figcaption>
+<div class="phone">
+<div class="bar"><span class="wordmark">STREAKY</span><span class="xp">Ур. 2 · 390 XP</span></div>
+<div class="hero"><h3>Сегодня</h3><p>Понедельник, 23 ноября</p></div>
+<p class="sub">Главная миссия</p>
+<div class="card">
+<div class="line"><strong>Решать дискретку 25 минут</strong><span class="xp">+50 XP</span></div>
+<div class="progress"><span style="width:25%"></span></div><p class="small">3 из 12 · До набережной 1 занятие</p>
+<span class="action">Выполнено</span>
+</div>
+<p class="sub">Остальные миссии</p>
+<div class="card"><div class="line"><strong>Читать 10 страниц</strong><span class="xp">+20 XP</span></div><p class="small">Побочная</p><p class="sub">○ Выполнено</p></div>
+<div class="card"><div class="line"><strong>Сдать лабу по Python</strong><span class="xp">+20 XP</span></div><p class="small">Разовая · Просрочена · Срок был 22 ноября</p><p class="sub">○ Выполнено</p></div>
+<p class="sub">＋ Добавить миссию</p>
+<div class="tabbar"><b>Сегодня</b><span>Город</span><span>Профиль</span></div>
+</div>
+</figure>
+<figure class="mock">
+<figcaption>Награда после отметки</figcaption>
+<div class="phone">
+<div class="bar"><span class="wordmark">STREAKY</span><span class="xp">Ур. 3 · 440 XP</span></div>
+<div class="hero"><h3>Набережная открыта</h3><p>Тебя внесли в список. Хороший список.</p></div>
+<div class="card">
+<div class="line"><strong class="done">Миссия выполнена</strong><span class="xp">+50 XP</span></div>
+<p class="small">Решать дискретку 25 минут</p>
+<div class="progress"><span style="width:33.33%"></span></div><p class="small">4 из 12 · До Неонового квартала 4 занятия</p>
+</div>
+<div class="card"><strong>Уровень 3</strong><p class="small">160 XP до уровня 4</p></div>
+<span class="action">Посмотреть район</span>
+<p class="toast">Отметка сохранена · Отменить</p>
+<div class="tabbar"><b>Сегодня</b><span>Город</span><span>Профиль</span></div>
+</div>
+</figure>
+<figure class="mock">
+<figcaption>Город после открытия района</figcaption>
+<div class="phone">
+<div class="bar"><span class="wordmark">STREAKY</span><span class="xp">Ур. 3 · 440 XP</span></div>
+<div class="hero"><h3>Город</h3><p>Кампания · 4 из 12 занятий</p></div>
+<div class="city-plan" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+<div class="card">
+<div class="zone"><strong>Мотель у трассы</strong><p class="small">Старт</p></div>
+<div class="zone"><strong class="done">Пальмовая набережная</strong><p class="small">Открыта · 4 из 4</p></div>
+<div class="zone"><strong class="locked">Неоновый квартал</strong><p class="small">Следующий район · ещё 4 занятия</p></div>
+<div class="zone"><strong class="locked">Южный маяк</strong><p class="small">Финал кампании · ещё 8 занятий</p></div>
+</div>
+<div class="card"><strong>Пальмовая набережная</strong><p class="small">Здесь даже будни выглядят как выходные.</p></div>
+<div class="tabbar"><span>Сегодня</span><b>Город</b><span>Профиль</span></div>
+</div>
+</figure>
+<figure class="mock">
+<figcaption>Профиль и история</figcaption>
+<div class="phone">
+<div class="bar"><span class="wordmark">STREAKY</span><span class="small">Настройки</span></div>
+<h3>Профиль</h3>
+<div class="card"><div class="line"><strong>Уровень 3</strong><span class="xp">440 XP</span></div><div class="progress"><span style="width:20%"></span></div><p class="small">160 XP до уровня 4</p></div>
+<p class="sub">Достижения</p>
+<div class="card line"><div class="line"><span class="glyph">★</span><div><strong>Первый выход</strong><p class="small">Первая выполненная миссия</p></div></div><span class="done">Открыто</span></div>
+<div class="card line"><div class="line"><span class="glyph">◆</span><div><strong>Ключи от города</strong><p class="small">Заверши первую кампанию</p></div></div><span class="locked">Закрыто</span></div>
+<p class="sub">История · 23 ноября</p>
+<div class="card line"><div><strong>Решать дискретку 25 минут</strong><p class="small">Выполнено · Исправить</p></div><span class="xp">+50 XP</span></div>
+<p class="sub">Все достижения · Архив кампаний</p>
+<div class="tabbar"><span>Сегодня</span><span>Город</span><b>Профиль</b></div>
+</div>
+</figure>
+<figure class="mock mock-wide">
+<figcaption>Сегодня на широком экране</figcaption>
+<div class="phone desktop-mock">
+<div class="bar"><span class="wordmark">STREAKY</span><span class="xp">Ур. 2 · 390 XP</span></div>
+<div class="wide-layout">
+<div class="mock-menu"><p>Сегодня</p><p>Город</p><p>Профиль</p></div>
+<div>
+<div class="hero"><h3>Сегодня</h3><p>Понедельник, 23 ноября</p></div>
+<div class="card"><div class="line"><strong>Решать дискретку 25 минут</strong><span class="xp">+50 XP</span></div><p class="small">Главная миссия · 3 из 12</p><span class="action">Выполнено</span></div>
+<div class="card line"><strong>Читать 10 страниц</strong><span class="xp">+20 XP</span></div>
+<div class="card line"><strong>Сдать лабу по Python</strong><span class="xp">+20 XP</span></div>
+</div>
+<div>
+<div class="card"><h4>До набережной 1 занятие</h4><div class="progress"><span style="width:75%"></span></div><p class="small">3 из 4 до ближайшего района</p></div>
+<div class="city-plan" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+<p class="sub">Смотреть карту →</p>
+</div>
+</div>
+</div>
+</figure>
+</div>
+</section>
+<section class="group" id="design">
+<h2>5. Навигация и визуальный язык</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Маршруты и состояния экранов">
+<table>
+<thead><tr><th>Экран</th><th>Порядок элементов и действия</th><th>Особые состояния</th></tr></thead>
+<tbody>
+<tr><td>Первый вход<br><code>/welcome</code></td><td>Короткий заголовок, шаблоны, «Создать свою миссию», «Сначала осмотреться». Шаблон открывает заполненную форму.</td><td>После пропуска настройку можно начать из «Сегодня» или «Города».</td></tr>
+<tr><td>Сегодня<br><code>/</code></td><td>Дата, XP, главная карточка, побочные привычки, разовые, выполненные за день. Просроченные разовые идут первыми внутри своей группы. Кнопки «Выполнено», «Добавить миссию», «Все миссии».</td><td>На свободный день — «Сегодня по плану выходной» и дата следующей главной миссии. Без миссий — краткое приглашение создать. После записи — XP, возможность отмены, при необходимости награда.</td></tr>
+<tr><td>Город<br><code>/city</code></td><td>Иллюстрация и маршрут из четырёх локаций. Выбор точки открывает название, статус, прогресс и условие открытия. Ниже — текстовый список с теми же действиями.</td><td>Без кампании доступна стартовая точка. У завершённой кампании есть итог и кнопка «Начать новую».</td></tr>
+<tr><td>Профиль<br><code>/profile</code></td><td>Уровень и XP до следующего, достижения, история с датами, архив, настройки. История поддерживает фильтры по миссии и состоянию.</td><td>Закрытые достижения показывают условие. Для архивных и старых дат история доступна для чтения.</td></tr>
+<tr><td>Все миссии<br><code>/missions</code></td><td>Активные, предстоящие, выполненные разовые, архив. Выбор миссии открывает детали, редактирование и архивацию. Разовую можно закрыть из деталей.</td><td>Пустые группы скрыты. Перед архивацией главной показываем последствия.</td></tr>
+<tr><td>Форма<br><code>/missions/new</code> или <code>/missions/:id/edit</code></td><td>Тип при создании, название, расписание или дата, условие. Для главной — цель и приблизительная длительность. На телефоне полноэкранная форма.</td><td>Сохранение с ошибкой оставляет введённое. Для смены типа создаётся новая миссия. Цель текущей кампании фиксируется при запуске.</td></tr>
+<tr><td>Настройки<br><code>/settings</code></td><td>Часовой пояс профиля, уменьшенные анимации, экспорт и импорт, установка при доступности.</td><td>Часовой пояс доступен для редактирования до первой миссии. При импорте показать количество миссий и отметок, часовой пояс файла, действие замены и возможность сначала скачать текущую копию.</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Мобильный экран.</strong> От 320 px. Основная навигация внизу, с учётом безопасной области. Список карточек вертикальный, длинные названия переносятся. Кнопка выполнения остаётся доступна при увеличении шрифта. Диалоги сохраняют фокус и закрываются доступными кнопками.</p>
+<p><strong>Широкий экран.</strong> От 1024 px навигация слева, основной блок по центру. В «Сегодня» справа карта ближайшего района и прогресс. В «Городе» карта и выбранная карточка рядом. Форма выходит поверх текущего контекста или открывается по прямой ссылке. Между 768 и 1023 px сохраняется одноколоночный макет с увеличенными полями.</p>
+<p><strong>Компоненты.</strong> Карточка миссии, круглая отметка, текстовый индикатор статуса, прогресс, вкладки, карточка района, награда, уведомление об операции, список истории, форма и диалог подтверждения. Состояния интерактивного элемента включают фокус, нажатие, сохранение, успех, ошибку и недоступность с объяснением.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Визуальные параметры">
+<table><thead><tr><th>Элемент</th><th>Правило</th></tr></thead><tbody>
+<tr><td>Фон и панели</td><td>Тёмный сливовый <code>#1B1424</code>, карточки <code>#2A2033</code>, основной текст <code>#FFF5EE</code>.</td></tr>
+<tr><td>Акценты</td><td>Розовый <code>#FF8DB1</code> для активного маршрута, персиковый <code>#FFC894</code> для XP, мятный <code>#A3EDCD</code> для выполненной миссии. Статус сопровождается текстом и пиктограммой.</td></tr>
+<tr><td>Шрифты</td><td>Roboto Condensed для заголовков, Inter или системный шрифт для интерфейса. Шрифты с кириллицей. Основной текст 16 px, подписи от 13 px. Минимальная область нажатия 44 × 44 px.</td></tr>
+<tr><td>Иллюстрации</td><td>Оригинальный общий вид города, четыре районные карточки, пиктограммы достижений. Мотель — тёплый свет, набережная — закат, квартал — неон, маяк — ночной океан.</td></tr>
+<tr><td>Анимации</td><td>150–250 мс для отметки, до 900 мс для награды. При уменьшении движения — мгновенное изменение и короткая подпись. Звук в первой версии выключен.</td></tr>
+</tbody></table>
+</div>
+<h3>Тон интерфейса</h3>
+<p>Действия называем буквально: «Выполнено», «Отменить», «Добавить миссию». Шутки ставим рядом с наградой и на экранах города. Для первой версии используем заранее написанные короткие реакции по категориям «учёба», «спорт» и «любая миссия». Пользовательские названия отображаются как введённый текст.</p>
+<p>Примеры реакций: «Тема сегодня без подкрепления», «Прошёл этот участок своими ногами», «Есть свидетели. Это ты и календарь». При ошибке сохранения пишем «Не удалось сохранить отметку. Повторить». После возвращения — «Вернулся в сюжет».</p>
+</section>
+<section class="group" id="tech">
+<h2>6. Технический проект</h2>
+<p><strong>Предложение для v1.</strong> Отдельное веб-приложение на TypeScript, React и Vite со статической сборкой. Один профиль создаётся в браузере. IndexedDB хранит миссии, расписания и журнал отметок. Манифест и service worker обеспечивают установку и автономный запуск после первой загрузки. Сборку размещаем на HTTPS после согласования площадки.</p>
+<p>Прежний прототип Streaky использует Python, SQLite и Telegram-бота. Для нового интерфейса и новых правил предлагается отдельная структура приложения и новая схема. Данные прежнего прототипа при необходимости можно перенести отдельным шагом после согласования формата.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Состав приложения">
+<table>
+<thead><tr><th>Слой</th><th>Ответственность</th></tr></thead>
+<tbody>
+<tr><td><code>src/app</code></td><td>Маршруты, первый запуск, инициализация DB, обновление при смене даты, отображение ошибок, применение темы.</td></tr>
+<tr><td><code>src/features</code></td><td>Формы и экраны, создание команд, отображение результатов. Текст и категории реакций хранятся как локальные ресурсы.</td></tr>
+<tr><td><code>src/domain</code></td><td>Правила календаря, расчёт статусов, XP, района и достижений, проверка команд. Функции получают текущую дату явно и тестируются с фиксированным временем.</td></tr>
+<tr><td><code>src/storage</code></td><td>Репозиторий IndexedDB, транзакции, миграции, импорт и экспорт, уведомление открытых вкладок об изменениях.</td></tr>
+<tr><td><code>public</code> и сборка PWA</td><td>Манифест, иконки, шрифты, иллюстрации и кеширование собранной оболочки. Роуты обслуживает одна HTML-страница. Прямые ссылки поддерживаются через fallback на входной HTML.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Сохранение и восстановление</h3>
+<ul>
+<li>Отметка, переоткрытие, создание следующей кампании и импорт выполняются транзакционно. Интерфейс подтверждает успех после завершения транзакции. При сбое показывает повтор операции и сохраняет введённые данные формы.</li>
+<li>Каждая транзакция сначала читает актуальные записи и проверяет допустимость действия, затем пишет изменения и увеличивает ревизию. Одновременные команды из двух вкладок проходят через общий набор хранилищ. При возвращении фокуса вкладка перечитывает текущую ревизию, при уведомлении об изменении обновляет экран.</li>
+<li>Кеш приложения хранится отдельно от истории. Новый билд скачивает полный набор ресурсов оболочки. Если обновление готово, пользователь может применить его вне сохранения формы. Офлайн поддерживаются все локальные сценарии, включая экспорт. Для первого запуска нужна загрузка приложения.</li>
+<li>Если браузер очистил локальные данные или пользователь открыл Streaky в другом браузере, история доступна из сохранённой копии. При недоступной базе показываем ошибку с повторами открытия. При ошибке миграции сохраняем содержимое базы и сообщаем, что открыть его не удалось.</li>
+</ul>
+<h3>Качество и эксплуатация</h3>
+<ul>
+<li>Проверяем Safari на iPhone и macOS, Chrome на Android и настольной системе, актуальный Firefox на десктопе. Обычный браузерный режим входит во все проверки. Установку проверяем на поддерживаемых устройствах.</li>
+<li>Ориентиры приёмки на среднем телефоне: интерактивный «Сегодня» до 3 секунд при первой загрузке на имитации Fast 4G, успешное локальное сохранение в пределах 300 мс на профиле с 5 000 отметок. Начальная загрузка до 700 КБ переданных данных, карта и иллюстрации отдельных районов подгружаются по мере необходимости.</li>
+<li>Карта и главные действия доступны с клавиатуры и скринридера. Обычный текст имеет контраст от 4,5:1. Завершение, отмена и ошибки объявляются через ненавязчивую область статуса. Крутящиеся и движущиеся эффекты учитывают настройку устройства и настройку профиля.</li>
+<li>Пользовательские названия и резервные копии считаются данными. Отображаем строки как текст, валидируем импорт до записи, задаём предел размера файла и числа записей. Все ресурсы первой версии обслуживаются с домена приложения. Содержимое задач остаётся в локальном профиле.</li>
+</ul>
+<p>Для будущей Mini App сохраняем доменные правила и интерфейс, добавляем отдельный адаптер Telegram и серверный репозиторий. Привязка Telegram-профиля потребует проверки <code>initData</code> на сервере и явного переноса локальной истории.</p>
+</section>
+<section class="group" id="data">
+<h2>7. Данные и состояния</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Модель данных">
+<table>
+<thead><tr><th>Сущность</th><th>Поля</th><th>Инварианты</th></tr></thead>
+<tbody>
+<tr><td>Профиль<br><code>profile</code></td><td><code>id</code>, <code>timeZone</code>, <code>onboardingSeen</code>, <code>reducedMotion</code>, <code>revision</code></td><td>Одна запись. Пояс IANA фиксирует календарь после создания первой миссии.</td></tr>
+<tr><td>Кампания<br><code>campaigns</code></td><td><code>id</code>, <code>mainMissionId</code>, <code>targetCount</code>, <code>createdOn</code>, <code>archivedOn?</code>, <code>archiveReason?</code></td><td>Не более одной без <code>archivedOn</code>. Ссылка на главную миссию уникальна. Причина архива — <code>finished</code> или <code>abandoned</code>.</td></tr>
+<tr><td>Миссия<br><code>missions</code></td><td><code>id</code>, <code>kind</code>, <code>title</code>, <code>criterion?</code>, <code>category</code>, <code>activeFrom</code>, <code>dueOn?</code>, <code>archivedOn?</code></td><td>Типы <code>main</code>, <code>habit</code>, <code>once</code>. Дата <code>dueOn</code> применима только к разовой. Архив главной задаёт её кампания. Тип и дата начала фиксированы.</td></tr>
+<tr><td>Расписание<br><code>schedules</code></td><td><code>missionId</code>, <code>effectiveFrom</code>, <code>weekdays</code></td><td>Уникальна пара <code>[missionId, effectiveFrom]</code>. Действует последняя версия на выбранную дату. Дни недели от 1 (понедельник) до 7.</td></tr>
+<tr><td>Отметка<br><code>completions</code></td><td><code>missionId</code>, <code>occurrenceKey</code>, <code>localDate</code>, <code>recordedAt</code>, <code>xp</code></td><td>Ключ <code>[missionId, occurrenceKey]</code>. Для повтора <code>occurrenceKey</code> равен локальной дате, для разовой постоянен и равен <code>once</code>. XP записывается по таблице наград при подтверждении.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Календарные даты храним в <code>YYYY-MM-DD</code>, момент записи — ISO 8601 в UTC. База поддерживает индекс отметок по <code>localDate</code> и индекс расписаний по <code>missionId</code>. Уровень, число выполнений, статусы районов и достижения получаем из актуальных записей. Отдельные счётчики наград не требуются. Миграции базы и версии формата экспорта ведём независимо.</p>
+<p><strong>Граница кампании.</strong> Пока цель достигнута, новые отметки главной недоступны. После исправления ниже порога миссия возвращается в расписание. Для истории и достижения «По плану» финальная дата кампании равна локальной дате отметки, закрывшей цель в календарном порядке. Даты после неё не считаем пропусками, пока кампания завершена. День архивации сохраняет зарегистрированные выполнения, а открытые повторы в этот день снимаются.</p>
+<p><strong>Конфликт расписаний.</strong> Первая версия действует с <code>activeFrom</code>, поправка создаёт версию со следующей даты. Несколько изменений в один день обновляют одну будущую запись. История всегда использует версию, действовавшую в выбранный день.</p>
+<p><strong>Право на исправление.</strong> Для текущих миссий доступно окно в семь дат. Можно убрать ошибочную отметку, заполнить пропуск по расписанию или заново отметить разовую после отмены. Архивные записи доступны для чтения. Разовую, выполненную до срока, история относит к дате выполнения, а карточка сохраняет плановую дату.</p>
+</section>
+<section class="group" id="contracts">
+<h2>8. Контракты команд</h2>
+<p>В v1 экраны используют внутренний интерфейс приложения. Команды возвращают новый снимок нужных данных, текущую ревизию и события интерфейса. Названия команд ниже — часть технического проекта, точные типы оформляются при реализации.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Команды и запросы">
+<table>
+<thead><tr><th>Команда или запрос</th><th>Вход и результат</th></tr></thead>
+<tbody>
+<tr><td><code>createMission</code></td><td>Тип, поля формы, расписание или дата. Создаёт миссию и при необходимости кампанию. При наличии незавершённой текущей кампании возвращает конфликт для нового главного задания.</td></tr>
+<tr><td><code>updateMission</code></td><td>Идентификатор, изменяемые поля, ожидаемая ревизия. Применяет правки, если форма опирается на актуальные данные.</td></tr>
+<tr><td><code>markDone</code></td><td>Идентификатор, дата выполнения. Выполняет проверки времени, расписания, архива и цели. Повтор для того же ключа возвращает успех без второй награды или события.</td></tr>
+<tr><td><code>undoCompletion</code></td><td>Идентификатор, ключ отметки и её <code>recordedAt</code>. Убирает конкретную версию отметки в пределах окна. Повтор для уже удалённой отметки ничего не меняет. Новую версию чужое старое «Отменить» не удаляет.</td></tr>
+<tr><td><code>archiveMission</code></td><td>Идентификатор и подтверждение для главной. Закрывает расписание и сохраняет историю. <code>createMission</code> архивирует уже завершённую кампанию при успешном старте новой.</td></tr>
+<tr><td><code>getToday</code>, <code>getCity</code>, <code>getProfile</code></td><td>Запросы возвращают проекции актуальных данных на дату профиля. История возвращается постранично по месяцам.</td></tr>
+<tr><td><code>exportProfile</code>, <code>previewImport</code>, <code>replaceProfile</code></td><td>Экспорт формирует файл. Предпросмотр валидирует и показывает сводку. Подтверждение заменяет профиль целиком в одной транзакции при совпадении ожидаемой ревизии.</td></tr>
+</tbody></table>
+</div>
+<p>Ошибки команд получают стабильные коды: <code>invalid_fields</code>, <code>not_scheduled</code>, <code>outside_edit_window</code>, <code>campaign_conflict</code>, <code>mission_closed</code>, <code>revision_conflict</code>, <code>invalid_backup</code>, <code>storage_unavailable</code>. Приложение выводит пояснение рядом с полем или действием. Для сохранённой записи поднимаются события <code>missionCompleted</code>, <code>levelUp</code>, <code>districtUnlocked</code>, <code>achievementUnlocked</code> и <code>campaignFinished</code> по изменению состояния. Если совпало несколько событий, их показываем в одной карточке награды.</p>
+<h3>Резервная копия</h3>
+<pre><code>{
+  "formatVersion": 1,
+  "exportedAt": "2026-11-23T18:25:00Z",
+  "profile": { "id": "demo-profile", "timeZone": "Europe/Moscow",
+               "onboardingSeen": true, "reducedMotion": false },
+  "campaigns": [],
+  "missions": [],
+  "schedules": [],
+  "completions": []
+}</code></pre>
+<p>Это пример структуры для пустого профиля. При экспорте профиль содержит настройки, а массивы — все активные и архивные записи. Импорт проверяет формат, лимит 10 МБ, допустимые поля и даты, связи, уникальность ключей, совместимость расписаний и вес XP по типу. Поддерживаемые старые версии приводятся к текущему формату. Более новая неизвестная версия получает подсказку обновить приложение. Ревизия локального профиля увеличивается при замене, значения ревизий из файла для неё не используются.</p>
+</section>
+<section class="group" id="checks">
+<h2>9. Приёмка и этапы реализации</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Сценарии приёмки">
+<table>
+<thead><tr><th>Сценарий</th><th>Последовательность</th><th>Ожидаемый результат</th></tr></thead>
+<tbody>
+<tr><td>01 · Чистый профиль</td><td>Пропустить первый запуск. Создать побочную, разовую и затем главную.</td><td>Все три типа видны в списке. «Город» показывает старт и пороги. Шаблон редактируется до сохранения.</td></tr>
+<tr><td>02 · День кампании</td><td>Пн, ср, пт, цель 12. Отметить четвёртое занятие при 390 XP.</td><td>4 из 12, 440 XP, уровень 3 и открытая набережная. Все события помещаются в одну карточку награды.</td></tr>
+<tr><td>03 · Один клик в двух вкладках</td><td>Открыть один повтор в двух вкладках. Нажать выполнение почти одновременно.</td><td>Одна запись, один прирост опыта. Вкладки приходят к одинаковому состоянию.</td></tr>
+<tr><td>04 · Пропуск и возврат</td><td>Закрыть понедельник, пропустить среду, закрыть пятницу. Проверить четверг в истории.</td><td>Среда пропущена, четверг вне плана. В пятницу открыто «Вернулся в сюжет». Набранный XP сохранён.</td></tr>
+<tr><td>05 · Прошлая дата</td><td>Исправить отметку на самой ранней из семи доступных дат, затем на предыдущей. Убрать четвёртую главную отметку.</td><td>Первая правка допустима по расписанию, вторая запрещена. Если набережная открыта единственной кампанией, отмена её порога снова закрывает район.</td></tr>
+<tr><td>06 · Правка расписания</td><td>Убрать среду из действующего плана. Проверить вчера и завтра. Повторить правку в тот же день.</td><td>Прошлый план сохраняется, новая версия действует с завтрашнего дня. Вторая правка меняет будущую версию.</td></tr>
+<tr><td>07 · Разовая</td><td>Создать будущую разовую и закрыть до срока из деталей. Отдельно создать две разовые, с датой и без неё, и дождаться просрочки первой.</td><td>Раннее выполнение зафиксировано один раз. Просроченная и разовая без даты видны в «Сегодня» со своими подписями.</td></tr>
+<tr><td>08 · Финал и новый старт</td><td>Закрыть последнюю отметку, отменить её, затем выполнить снова. Начать новую кампанию.</td><td>Отмена возвращает текущую кампанию в работу. После старта новой старые результаты видны в архиве, открытый город сохраняется.</td></tr>
+<tr><td>09 · Досрочный архив</td><td>На этапе 4 из 12 архивировать текущую, начать следующую. Попробовать исправить прошлую главную отметку.</td><td>XP и набережная остаются. Архив только для чтения. Новый счётчик начинается с нуля.</td></tr>
+<tr><td>10 · Локальные данные</td><td>Перезагрузить страницу. Экспортировать файл и импортировать в чистом профиле. Затем попробовать повреждённый файл и заменить профиль после правки во второй вкладке.</td><td>Переносится эквивалентная история. Повреждение и конфликт оставляют текущие данные.</td></tr>
+<tr><td>11 · Офлайн и обновление</td><td>Дождаться готовности кеша, отключить сеть, открыть приложение и отметить миссию. Затем обновить сайт на следующий билд.</td><td>Офлайн-отметка остаётся после перезапуска и обновления.</td></tr>
+<tr><td>12 · Календарь</td><td>Открыть вкладку до полуночи профиля и оставить до следующего дня. Проверить настройки на устройстве с другим поясом.</td><td>План меняется на границе выбранного пояса. История продолжает использовать хранимые даты.</td></tr>
+<tr><td>13 · Адаптивность</td><td>Пройти создание, отметку, чтение карты и исправление с ширины 320 px и с клавиатуры на ПК. Включить уменьшение движения.</td><td>Поля и действия доступны, горизонтальной прокрутки экрана нет, события читаются без анимации.</td></tr>
+</tbody>
+</table>
+</div>
+<ol>
+<li><strong>Правила и хранение.</strong> Доменная модель, расписания, транзакции, миграции, импорт и экспорт. Модульные проверки на XP, этапы, даты и исправления.</li>
+<li><strong>Рабочий сценарий.</strong> Первый запуск, форма трёх типов, список дня и управление миссиями. Довести цепочку от создания до отметки и повторного запуска.</li>
+<li><strong>Игровой интерфейс.</strong> Карта, районные карточки, достижения, история, финал кампании. Проверить несколько наград за одну отметку и адаптивные состояния.</li>
+<li><strong>Подготовка веб-версии.</strong> Сборка PWA, доступность, проверка офлайна и устройств. Публикация после выбора площадки.</li>
+</ol>
+<p>Первая версия готова к приёмке, когда проходят функциональные сценарии, весь путь от первого запуска до следующей кампании, проверка восстановления из резервной копии и проверка мобильного интерфейса.</p>
+</section>
+<section class="group" id="decisions">
+<h2>10. Решения на согласование</h2>
+<p class="status">Статус версии 0.1 — проект к согласованию.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Решения на согласование">
+<table>
+<thead><tr><th>Тема</th><th>Предлагаемое решение</th></tr></thead>
+<tbody>
+<tr><td>Кампания</td><td>Одна текущая главная миссия. Цель по умолчанию 12 выполнений, пользователь может выбрать число при старте. Пропуски сдвигают финиш.</td></tr>
+<tr><td>Следующая кампания</td><td>Открытые места остаются на карте. Следующая кампания использует те же три этапа, а пользователь видит свой новый счётчик и новый итог.</td></tr>
+<tr><td>XP и исправления</td><td>50 XP за главную, 20 XP за остальные, уровень каждые 200 XP. Семь календарных дат на исправление. Награды пересчитываются вместе с отметкой.</td></tr>
+<tr><td>Первый релиз</td><td>PWA с одним профилем в браузере и резервной копией. Для Telegram и синхронизации предусмотрено дальнейшее расширение.</td></tr>
+<tr><td>Визуальный проект</td><td>Сливовый интерфейс, закат и неон, три района после стартового мотеля. Юмор в игровых реакциях. Текст действий остаётся прямым.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Референсы и документация</h3>
+<ul>
+<li>Игровая структура RoamXP. <a href="https://apps.apple.com/de/app/roamxp-habit-tracker-focus/id6821217688">Карточка приложения</a>.</li>
+<li>Установка PWA и условия работы локального хранилища. <a href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable">Установка PWA</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria">Хранение и очистка данных</a>.</li>
+<li>Транзакции и обновление схемы. <a href="https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB">IndexedDB</a>.</li>
+<li>Авторизация и взаимодействие с Telegram на следующем этапе. <a href="https://core.telegram.org/bots/webapps">Telegram Mini Apps</a>.</li>
+</ul>
+</section>
+</main>
+<footer>Streaky · Техническое задание и проект · Версия 0.1</footer>
+</div>
+</body>
+</html>
