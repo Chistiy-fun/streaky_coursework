@@ -695,10 +695,12 @@ function datedMissions(){
 function missionsScreen(){
   const active=state.tasks.filter(t=>!t.archived);
   const archive=state.tasks.filter(t=>t.archived);
-  const header=renderPageHeader("Управление","Все миссии","Расписания, разовые дела и архив.",button("← Сегодня","today","plain")+button("+ Миссия","new","","data-kind=habit"))
-    +'<div class="button-row panel"><label class="field">Миссии на дату<input id="mission-date" type="date" value="'+missionDate+'"></label>'+button("Сегодня","mission-today","plain")+button("Все даты","mission-all","plain")+'</div>';
-  if(missionDate) return header+datedMissions();
-  return header+'<div class="stack"><section class="panel missions"><header class="section-head"><h2>Активные · '+active.length+'</h2></header>'
+  const header=renderPageHeader("Управление","Все миссии","Расписания, разовые дела и архив.",button("← Сегодня","today","plain")+button("+ Миссия","new","","data-kind=habit"));
+  const dateFilter='<div class="panel mission-date-filter"><label class="field" for="mission-date">Миссии на дату<input id="mission-date" type="date" value="'+missionDate+'"></label>'+
+      '<div class="button-row">'+button("Сегодня","mission-today","plain")+button("Все даты","mission-all","plain")+'</div></div>';
+  const layout=header+'<div class="stack">'+dateFilter;
+  if(missionDate) return layout+datedMissions()+'</div>';
+  return layout+'<section class="panel missions"><header class="section-head"><h2>Активные · '+active.length+'</h2></header>'
     +(active.length?active.map(t=>missionRow(t,true)).join(""):'<p class="empty">Создай миссию, чтобы увидеть её здесь.</p>')+'</section>'
     +(archive.length?'<section class="panel missions"><header class="section-head"><h2>Архив</h2></header>'+archive.map(t=>missionRow(t,true)).join("")+'</section>':"")+'</div>';
 }

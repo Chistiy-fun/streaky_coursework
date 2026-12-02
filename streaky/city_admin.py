@@ -70,7 +70,8 @@ def list_players(players, token, query, page):
             ORDER BY id DESC LIMIT ? OFFSET ?
             """, (query.casefold(), query.lstrip("#№"), PAGE_SIZE+1, page*PAGE_SIZE)).fetchall()
         return {"rows": [{**player_summary(players, row), "lastSeen": row["lastSeen"]} for row in rows[:PAGE_SIZE]],
-                "page": page, "more": len(rows) > PAGE_SIZE}
+                "page": page, "more": len(rows) > PAGE_SIZE,
+                "total": db.execute("SELECT count(*) FROM players").fetchone()[0]}
 
 
 def player_stats(db, player, today):

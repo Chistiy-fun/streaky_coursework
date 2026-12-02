@@ -369,7 +369,7 @@ class Players:
                 except Problem:
                     pass
             ranked = """WITH ranking AS (SELECT id,name,ranked_xp AS xp,joined,rank() OVER(ORDER BY ranked_xp DESC) AS place FROM players WHERE blocked=0) """
-            rows = db.execute(ranked+"SELECT * FROM ranking WHERE instr(casefold(name),?)>0 OR CAST(id AS TEXT)=? ORDER BY xp DESC,id LIMIT 10",(search.casefold(),search.lstrip("#№")))
+            rows = db.execute(ranked+"SELECT * FROM ranking WHERE instr(casefold(name),?)>0 OR CAST(id AS TEXT)=? ORDER BY xp DESC,id LIMIT 100",(search.casefold(),search.lstrip("#№")))
             return {"rows":[dict(row) for row in rows],
                     "me":dict(me) if (me:=db.execute(ranked+"SELECT * FROM ranking WHERE id=?",(uid,)).fetchone()) else None,
                     "total":db.execute("SELECT count(*) FROM players WHERE blocked=0").fetchone()[0]}

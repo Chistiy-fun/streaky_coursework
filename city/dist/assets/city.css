@@ -36,6 +36,10 @@ h1{font-size:clamp(2.6rem,4.5vw,4.4rem);line-height:.99;letter-spacing:-.065em}
 .base-today-content h2{font-size:clamp(1.2rem,1.9vw,1.72rem);letter-spacing:-.046em;margin:5px 0}
 .base-today-content .bar{margin:12px 0}.base-today-content .btn{min-height:38px}
 .section-head{padding:17px 20px}.mission-row{padding:14px 18px}.empty{padding:19px 20px}
+.mission-date-filter{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px}
+.mission-date-filter .field{margin:0;min-width:0;flex:0 1 168px}
+.mission-date-filter input,.mission-date-filter .btn{min-height:45px}
+@media(max-width:520px){.mission-date-filter .field{flex-basis:100%}}
 
 .contracts-intro{position:relative;padding-right:33%;min-height:174px;isolation:isolate;overflow:hidden}
 .contracts-intro .contract-art{position:absolute;inset:0 0 0 50%;z-index:-1;background:linear-gradient(90deg,#201e27,transparent 85%),url(district-0-small.webp?v=original-1) center/cover;opacity:.73}

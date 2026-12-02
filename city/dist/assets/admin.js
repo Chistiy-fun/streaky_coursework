@@ -195,6 +195,7 @@ function adminScreen(){
   const pagination=(adminPage?.page>0?button("Назад","admin-page","alt",'data-page="'+(adminPage.page-1)+'"'):"")+
     (adminPage?.more?button("Дальше","admin-page","alt",'data-page="'+(adminPage.page+1)+'"'):"");
   return header+'<div class="admin-layout"><section class="panel"><h2>Игроки</h2>'+
+    (Number.isInteger(adminPage?.total)?'<p class="small">Всего игроков: '+adminPage.total+'</p>':"")+
     '<form id="admin-search"><label class="field">Ник или номер<input name="query" type="search" maxlength="80" value="'+
     esc(adminSearch)+'"></label><button class="btn alt" type="submit">Найти</button></form>'+
     (adminLoading?'<p class="small spaced" role="status">Загружаем…</p>':"")+

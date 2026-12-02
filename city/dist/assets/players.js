@@ -255,8 +255,8 @@ function playersScreen(){
     member?'<p class="small">Игрок №'+member.id+'</p><h2>'+esc(member.name)+'</h2><p class="small">'+esc(levelProgress().status)+'</p><div class="button-row spaced">'+button("Изменить ник","rank-name","alt")+(miniLaunch?"":button("Выйти","rank-logout","plain"))+'</div>':
     '<h2>Твоё место в городе</h2><p class="small spaced">Войди через Telegram, чтобы сохранить прогресс и участвовать в рейтинге.</p>'+button("Войти через Telegram","telegram-login","");
   if(member && conflict) controls+='<p class="small spaced">Профиль обновился. Здесь '+(readCache(pendingKey(member.id))?.game?.xp??0)+' XP, на сервере '+(conflict.game?.xp??Math.max(0,conflict.xpAdjustment??0))+' XP.</p><div class="button-row">'+button("Загрузить с сервера","rank-remote","alt")+button("Сохранить с этого устройства","rank-local","plain")+'</div>';
-  return renderPageHeader("","Игроки","За день в рейтинге учитываются одна главная и до 20 других миссий. Синхронизируй завершения в день выполнения.")
-    +'<div class="stack"><section class="panel rank-account">'+controls+'</section><section class="panel"><div class="line"><h2>Топ-10 города</h2>'+button("Обновить","rank-refresh","quiet")+'</div><form id="rank-search" class="rank-search"><input name="query" type="search" maxlength="80" aria-label="Ник или номер игрока" placeholder="Ник или номер игрока" value="'+esc(searchName)+'"><button class="btn alt">Найти</button></form><div id="rank-results">'+rankResults()+'</div></section></div>';
+  return renderPageHeader("","Игроки","")
+    +'<div class="stack"><section class="panel rank-account">'+controls+'</section><section class="panel"><div class="line"><h2>Топ-100 города</h2>'+button("Обновить","rank-refresh","quiet")+'</div><form id="rank-search" class="rank-search"><input name="query" type="search" maxlength="80" aria-label="Ник или номер игрока" placeholder="Ник или номер игрока" value="'+esc(searchName)+'"><button class="btn alt">Найти</button></form><div id="rank-results">'+rankResults()+'</div></section></div>';
 }
 async function startLogin(codeOnly=false){
   if(mode==="demo") return;
