@@ -1,0 +1,40 @@
+.env
+data/*
+!data/.gitkeep
+__pycache__/
+*.py[cod]
+.DS_Store
+test-results/
+.env.*
+!.env.example
+.venv/
+.idea/
+.vscode/
+.pytest_cache/
+*.sqlite3*
+*.db
+*.log
+.openai/
+/generated_images/
+/Streaky-*.zip
+/Streaky-*.gif
+/Streaky-*.mp4
+# Original local site checkout with its own Git history
+/Streaky-site/
+# Local exports and coursework
+/Streaky-*.tar.gz
+/coursework/
+/SKILL.md
+
+# Local dependencies, caches and credentials
+venv/
+node_modules/
+.ruff_cache/
+.mypy_cache/
+.coverage
+*.sqlite
+*.sqlite-*
+*.db-*
+*.pem
+*.key
+.envrc

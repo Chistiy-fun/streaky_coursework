@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141018">
+<title>Streaky · Сан-Эстеро</title>
+<meta name="description" content="Игровой трекер привычек в Сан-Эстеро. Создавай свои миссии, зарабатывай XP и обустраивай базу.">
+<script src="assets/miniapp.js?v=fast-1"></script>
+<link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/city.css?v=fast-1">
+<link rel="stylesheet" href="assets/chapters.css?v=1">
+</head>
+<body>
+<header class="shell topline">
+<button class="wordmark" data-nav="today" aria-label="Streaky, сегодня"><span class="brand-sun" aria-hidden="true"></span>streaky<span class="brand-dot">.</span></button>
+<nav id="topnav" class="topnav" aria-label="Основное меню"></nav>
+<div class="topend"><button class="demo" data-action="demo">Демо</button><span id="headerxp" class="xp-chip"></span></div>
+<div id="demo-controls" class="demo-controls" hidden>
+  <span>Демо-профиль</span>
+  <div class="button-row"><button type="button" class="btn plain" id="demo-finale" data-action="demo-finale-ask">К финалу главы</button>
+  <button type="button" class="btn plain" data-action="demo-reset-ask">Сбросить демо</button></div>
+</div>
+</header>
+<main id="stage" class="shell"><p role="status">Загружаем Сан-Эстеро…</p></main>
+<script>showMiniApp();</script>
+<nav id="mobilenav" class="mobile-nav" aria-label="Основное меню"></nav>
+<footer class="shell site-foot">Streaky <span>Сан-Эстеро</span></footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<aside id="unlock" class="unlock" hidden aria-hidden="true">
+  <div class="unlock-medal" aria-hidden="true"><span id="unlock-icon"></span></div>
+  <div class="unlock-copy"><small id="unlock-label">Достижение открыто</small><strong id="unlock-name"></strong><span id="unlock-detail"></span><button id="unlock-action" class="btn" data-action="claim">Забрать открытку</button></div>
+</aside>
+<div id="unlock-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<script src="assets/neon-sign.js?v=1" defer></script>
+<script src="assets/chapters.js?v=1" defer></script>
+<script src="assets/players.js?v=fast-1" defer></script>
+<script src="assets/app.js?v=fast-1" defer></script>
+</body>
+</html>
